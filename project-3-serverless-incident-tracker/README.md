@@ -21,8 +21,7 @@ A major goal was to investigate issues myself rather than simply make the first 
 - Provision, update and remove resources with Terraform.
 
 ## 2. AWS Architecture
-
-![AWS Serverless IT Incident Tracker architecture](images/project3-architecture.png)
+![AWS Architecture Diagram](aws-cloud-architecture-project-3.png)
 
 **Request flow:**
 
@@ -195,7 +194,7 @@ aws logs tail /aws/lambda/project3-function --region eu-west-2
 
 ## 7. Troubleshooting: Problems, Investigations and Fixes
 
-These were real issues encountered while building and testing this project — including small mistakes that were valuable learning experiences.
+These were real issues encountered while building and testing this project including small mistakes that were valuable learning experiences.
 
 ### 7.1 Lambda `Runtime.HandlerNotFound`: my 34-byte ZIP file
 
@@ -319,3 +318,4 @@ After collecting test evidence and completing the lab, review and destroy resour
 terraform plan -destroy
 terraform destroy
 ```
+
