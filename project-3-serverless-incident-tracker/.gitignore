@@ -1,0 +1,24 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Sensitive files
+.env
+.env.*
+*.pem
+*.key
+
+# Generated files
+lambda_project3.zip
+deployed-api.json
