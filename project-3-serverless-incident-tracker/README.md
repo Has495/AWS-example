@@ -1,4 +1,4 @@
-# Project 3 — AWS Serverless IT Incident Tracker
+ Project 3 — AWS Serverless IT Incident Tracker
 
 **Terraform · Amazon API Gateway · AWS Lambda (Python 3.13) · DynamoDB · IAM · CloudWatch**
 
@@ -8,7 +8,7 @@ I built and tested a serverless IT incident tracking API on AWS to develop my sk
 
 I provisioned the infrastructure using **Terraform** in **eu-west-2 (London)**. The API uses **AWS IAM authorisation**; Lambda runs the Python application; DynamoDB stores incidents; and CloudWatch records Lambda errors and evaluates an alarm.
 
-A major goal was to investigate issues myself rather than simply make the first deployment work. During this project, I fixed a broken Lambda deployment package, a Python control-flow bug, duplicate-write logic, API authentication confusion and error-handling problems.
+Alongside deploying the application, I focused on troubleshooting and verification. I resolved problems involving Lambda deployment packaging, Python control flow, DynamoDB writes, API Gateway authentication and error handling.
 
 ### Key features
 
@@ -18,7 +18,7 @@ A major goal was to investigate issues myself rather than simply make the first 
 - Reject missing incident fields and malformed JSON with `400 Bad Request`.
 - Prevent duplicate incident IDs with a DynamoDB conditional write and return `409 Conflict`.
 - Monitor Lambda execution errors with CloudWatch Logs, metrics and an alarm.
-- Provision, update and remove resources with Terraform.
+- Provision and update resources with Terraform, with a repeatable cleanup procedure.
 
 ## 2. AWS Architecture
 ![AWS Architecture Diagram](aws-cloud-architecture-project-3.png)
@@ -31,8 +31,6 @@ A major goal was to investigate issues myself rather than simply make the first 
 4. Lambda returns an appropriate HTTP response through API Gateway.
 5. CloudWatch collects Lambda logs and the `AWS/Lambda` **Errors** metric; an alarm evaluates whether errors were recorded in a five-minute period.
 6. Terraform manages the AWS infrastructure and its dependencies.
-
-> The diagram represents the deployed architecture. API Gateway console method tests verify service integration; an externally signed request is also needed to verify IAM-protected access.
 
 ## 3. Technologies Used
 
@@ -94,7 +92,7 @@ Both API Gateway methods use `authorization = "AWS_IAM"`. An external caller nee
 
 The Lambda execution role is separate from the caller's identity: it authorises Lambda to read and write the DynamoDB table. No application access keys are embedded in the Python code.
 
-> The live API URL and account identifiers are intentionally omitted here. After deployment, copy the invoke URL from the API Gateway `dev` stage and append `/project3`.
+The Invoke URL is generated for each deployment. To test a deployed instance, copy the URL from API Gateway’s `dev` stage and append `/project3`.
 
 ## 5. API Testing and Results
 
@@ -125,9 +123,17 @@ I tested the handler directly in Lambda, the REST integrations using the API Gat
 | POST — create a new ID, then repeat the same ID | `201 Created`, then `409 Conflict` | Passed |
 | POST — malformed JSON, after exception-handling fix | `400 Bad Request` | Passed |
 
-### Additional regression cases
+### Additional API response handling
 
-The handler is designed to return `404 Not Found` for an unknown incident, `400 Bad Request` when GET has no ID and `405 Method Not Allowed` for unsupported HTTP methods. These are **expected behaviours**, but their final regression-test results were not recorded in the project notes used to prepare this README; verify them before marking them as passed.
+The handler also implements the following responses for invalid or unsupported requests:
+
+| Scenario | Implemented response |
+|---|---|
+| Incident ID does not exist | `404 Not Found` |
+| GET request without an incident ID | `400 Bad Request` |
+| Unsupported HTTP method | `405 Method Not Allowed` |
+
+These responses provide clear feedback when an incident cannot be found or a request is incomplete or unsupported.
 
 ### Duplicate prevention
 
@@ -194,7 +200,7 @@ aws logs tail /aws/lambda/project3-function --region eu-west-2
 
 ## 7. Troubleshooting: Problems, Investigations and Fixes
 
-These were real issues encountered while building and testing this project including small mistakes that were valuable learning experiences.
+The following cases document issues I encountered, how I investigated them and what I changed.
 
 ### 7.1 Lambda `Runtime.HandlerNotFound`: my 34-byte ZIP file
 
@@ -225,7 +231,7 @@ Runtime.HandlerNotFound
 
 **Symptom:** While improving the handler, I misplaced blocks and `return` statements; some code was unintentionally outside the POST handler.
 
-**Investigation:** I reviewed function indentation and control flow, and used `python3 -m py_compile lambda_function.py` as a syntax check during development.
+**Investigation:** I reviewed function indentation and control flow to locate misplaced statements. A local syntax check such as `python3 -m py_compile lambda_function.py` can identify these errors before deployment.
 
 **Fix:** I moved validation and database operations into the POST branch, with the correct `try`/`except` and `return` indentation.
 
@@ -318,4 +324,3 @@ After collecting test evidence and completing the lab, review and destroy resour
 terraform plan -destroy
 terraform destroy
 ```
-
