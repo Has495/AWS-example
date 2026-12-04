@@ -22,7 +22,7 @@ To verify the pipeline end to end, I changed `website.html`, pushed the change t
 ## 3. Architecture and CI/CD Pipeline
 
 
-[Project 2 AWS Architecture](aws-cloud-architecture-project-2.png)
+![Project 2 AWS Architecture](aws-cloud-architecture-project-2.png)
 
 **Deployment sequence:** A push to `main` triggers the workflow, which builds an image and pushes it to ECR. GitHub Actions then uses SSM to tell EC2 to authenticate with ECR, pull the latest image, replace the website container and check that the site responds over HTTP.
 
